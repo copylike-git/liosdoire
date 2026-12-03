@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liosdoire Computers — Ricoh Managed Print Quotation Calculator</title>
+    <style>
+        :root {
+            --primary: #CF122E;
+            --primary-dark: #a60e24;
+            --primary-light: #fdf2f2;
+            --success: #16a34a;
+            --slate-900: #0f172a;
+            --slate-700: #334155;
+            --slate-600: #475569;
+            --slate-500: #64748b;
+            --slate-300: #cbd5e1;
+            --slate-200: #e2e8f0;
+            --slate-100: #f1f5f9;
+            --slate-50: #f8fafc;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: #f1f5f9;
+            color: var(--slate-900);
+            margin: 0;
+            padding: 24px 16px 60px;
+            line-height: 1.5;
+        }
+
+        header, #app, #previewContainer {
+            max-width: 920px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: #ffffff;
+            border-radius: 12px 12px 0 0;
+            padding: 24px 28px 18px;
+            border-bottom: 3px solid var(--primary);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+
+        .brand-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--slate-200);
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .brand-left {
+            text-align: right;
+            padding-right: 20px;
+            border-right: 2px solid var(--slate-300);
+        }
+        .brand-name { font-size: 1.45rem; font-weight: 800; color: #222; margin: 0; }
+        .brand-status { font-size: 0.82rem; color: var(--slate-500); margin-top: 3px; font-weight: 500; }
+        .brand-right { padding-left: 6px; }
+        .ricoh-logo-img { height: 44px; display: block; }
+        .header-subtitle {
+            text-align: center;
+            font-size: 0.92rem;
+            color: var(--primary);
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        #app {
+            background: #ffffff;
+            border-radius: 0 0 12px 12px;
+            padding: 24px 28px 32px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.06);
+        }
+
+        .section {
+            margin-bottom: 28px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--slate-200);
+        }
+        .section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+        .section-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--slate-900);
+            border-left: 4px solid var(--primary);
+            padding-left: 10px;
+            margin-bottom: 16px;
+        }
+
+        .required-star { color: var(--primary); font-weight: bold; margin-left: 3px; }
+        input.error { border-color: var(--primary) !important; background-color: #fff5f5 !important; }
+
+        .client-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .client-info-grid label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--slate-700);
+            margin-bottom: 4px;
+        }
+        .client-info-grid input, .client-info-grid select, select.form-select {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid var(--slate-300);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: var(--slate-900);
+            background: #fff;
+        }
+        .client-info-grid input:focus, .client-info-grid select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(207, 18, 46, 0.12);
+        }
+
+        .device-item {
+            border: 1px solid var(--slate-300);
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            background: #fff;
+            transition: border-color 0.2s;
+        }
+        .device-item:hover { border-color: #94a3b8; }
+        .device-options {
+            display: none;
+            background: var(--slate-50);
+            padding: 10px 12px;
+            margin-top: 10px;
+            border-top: 1px dashed var(--slate-300);
+            border-radius: 0 0 6px 6px;
+            font-size: 0.85rem;
+        }
+        .device-options.active { display: block; }
+        .option-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 0;
+        }
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--slate-300);
+            background: var(--slate-50);
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .qty-btn:hover { background: var(--slate-200); }
+
+        .mps-item {
+            border: 1px solid var(--slate-200);
+            background: var(--slate-50);
+            border-radius: 6px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+        }
+        .mps-row-main { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 0.9rem; }
+        .mps-unit-badge {
+            background: var(--slate-200);
+            color: var(--slate-700);
+            font-size: 0.72rem;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+        .mps-location-input input {
+            width: 100%;
+            max-width: 340px;
+            padding: 6px 10px;
+            border: 1px solid var(--slate-300);
+            border-radius: 5px;
+            font-size: 0.84rem;
+        }
+
+        /* Print Credit Dashboard */
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .control-group {
+            border: 1px solid var(--slate-300);
+            border-radius: 8px;
+            padding: 12px 10px;
+            text-align: center;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .tag {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+        }
+        .tag-blue { background: #dbeafe; color: #1e40af; }
+        .tag-green { background: #dcfce7; color: #166534; }
+        .col-header { font-size: 0.84rem; font-weight: 700; color: var(--slate-700); margin-bottom: 8px; }
+        .slider-wrapper { height: 110px; display: flex; align-items: center; justify-content: center; margin: 4px 0; }
+        input[type="range"][orient="vertical"] {
+            writing-mode: bt-lr;
+            -webkit-appearance: slider-vertical;
+            width: 24px;
+            height: 100px;
+            cursor: pointer;
+        }
+        .display-val { font-size: 1rem; font-weight: 800; color: var(--slate-900); margin-bottom: 6px; }
+        .manual-input {
+            width: 90%;
+            text-align: center;
+            padding: 6px;
+            border: 1px solid var(--slate-300);
+            border-radius: 5px;
+            font-weight: 700;
+            font-size: 0.88rem;
+        }
+
+        .pool-summary-banner {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            background: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        .pool-summary-banner strong { display: block; font-size: 1.15rem; color: var(--slate-900); }
+        .pool-summary-banner span { font-size: 0.75rem; color: var(--slate-500); text-transform: uppercase; font-weight: 600; }
+
+        .live-total-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--slate-900);
+            color: #fff;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+        .live-label { font-size: 0.92rem; font-weight: 600; color: #cbd5e1; }
+        .live-amount { font-size: 1.55rem; font-weight: 800; color: #fff; }
+        .live-sub { font-size: 0.78rem; color: #94a3b8; display: block; text-align: right; }
+
+        /* Projection Chart */
+        .projection-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            background: var(--slate-50);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 1px solid var(--slate-200);
+        }
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: var(--slate-600);
+        }
+        .chart-container {
+            background: white;
+            border: 1px solid var(--slate-200);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 12px;
+        }
+        .chart-bars {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            height: 150px;
+            padding-top: 20px;
+            gap: 6px;
+        }
+        .bar-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            height: 100%;
+        }
+        .bar-val { font-size: 0.65rem; color: var(--slate-500); margin-bottom: 4px; font-weight: bold; }
+        .bar-fill { width: 100%; background: #3b82f6; border-radius: 3px 3px 0 0; transition: height 0.3s ease, background 0.3s; }
+        .bar-lbl { font-size: 0.7rem; color: var(--slate-600); margin-top: 6px; text-transform: uppercase; font-weight: 600; }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px 20px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-primary:hover { background: var(--primary-dark); }
+
+        /* Order Preview Page Styling */
+        #previewContainer { display: none; }
+        .page {
+            background: white;
+            padding: 28px 32px;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+        }
+        .sub-header { text-align: right; color: var(--slate-500); font-size: 0.82rem; margin-top: -8px; margin-bottom: 18px; }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            background: var(--primary-light);
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid var(--primary);
+            margin-bottom: 20px;
+            font-size: 0.88rem;
+        }
+        .info-item strong { display: block; font-size: 0.7rem; color: var(--primary); text-transform: uppercase; }
+        table.quote-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.86rem; }
+        table.quote-table th { text-align: left; background: var(--slate-50); padding: 9px; border-bottom: 2px solid var(--primary); color: #333; }
+        table.quote-table td { padding: 9px; border-bottom: 1px solid var(--slate-200); vertical-align: top; }
+        .financial-summary { display: flex; justify-content: flex-end; margin-top: 18px; }
+        .financial-table { width: 320px; text-align: right; border-collapse: collapse; font-size: 0.9rem; }
+        .financial-table td { padding: 6px; }
+        .total-row { font-weight: bold; color: var(--primary); font-size: 1.08rem; border-top: 2px solid var(--primary); }
+        .credit-box {
+            background: var(--primary-light);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--primary);
+            margin-top: 20px;
+        }
+        .credit-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; text-align: center; gap: 10px; }
+        .credit-val { font-size: 1.2rem; font-weight: bold; color: var(--primary); display: block; }
+        .credit-lbl { font-size: 0.75rem; color: var(--slate-500); text-transform: uppercase; }
+
+        .projection-section { margin-top: 24px; border: 1px solid var(--slate-200); border-radius: 8px; overflow: hidden; }
+        .proj-header { background: var(--primary); color: white; padding: 10px 15px; font-weight: bold; font-size: 0.88rem; }
+        .proj-body { padding: 15px; }
+        .pool-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+            text-align: center;
+            border-bottom: 1px solid var(--slate-100);
+            padding-bottom: 14px;
+        }
+        .pool-val { font-size: 1.05rem; font-weight: 800; color: var(--slate-700); }
+        .pool-lbl { font-size: 0.7rem; text-transform: uppercase; color: var(--slate-500); }
+        .chart-row { display: flex; align-items: center; margin-bottom: 5px; font-size: 0.72rem; }
+        .chart-label { width: 34px; font-weight: bold; color: var(--slate-500); }
+        .chart-bar-bg { flex: 1; height: 10px; background: var(--slate-100); border-radius: 3px; overflow: hidden; }
+        .chart-bar { height: 100%; border-radius: 3px; }
+        .chart-bar.high { background: var(--primary); }
+        .chart-bar.med { background: #3b82f6; }
+        .chart-bar.low { background: #10b981; }
+        .chart-note { width: 70px; text-align: right; font-style: italic; color: #94a3b8; font-size: 0.68rem; margin-left: 8px; }
+        .cumul-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-top: 14px;
+            background: var(--slate-50);
+            padding: 10px;
+            border-radius: 6px;
+        }
+        .cumul-item { text-align: center; }
+        .cumul-year { font-size: 0.72rem; font-weight: bold; color: var(--primary); }
+        .cumul-vol { font-size: 0.82rem; color: var(--slate-600); font-weight: 600; }
+
+        .sig-section { margin-top: 24px; }
+        .sig-box {
+            height: 110px;
+            border: 2px dashed var(--slate-300);
+            background: #fcfcfc;
+            border-radius: 6px;
+            position: relative;
+            touch-action: none;
+        }
+        canvas#sigCanvas { width: 100%; height: 100%; cursor: crosshair; display: block; }
+        .actions { display: flex; justify-content: center; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+        .btn {
+            padding: 12px 22px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-secondary { background: var(--slate-600); }
+        .btn-outline { background: #fff; color: var(--slate-700); border: 1px solid var(--slate-300); }
+
+        #loadingOverlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.75);
+            color: white;
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 40px; height: 40px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 12px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        @media (max-width: 680px) {
+            .client-info-grid, .dashboard-container, .projection-controls, .info-grid, .credit-grid, .pool-grid {
+                grid-template-columns: 1fr;
+            }
+            .brand-left { text-align: center; padding-right: 0; border-right: none; }
+        }
+        @media print {
+            body { background: white; padding: 0; }
+            #calculatorView, .no-print { display: none !important; }
+            #previewContainer { display: block !important; }
+            .page { box-shadow: none; padding: 10mm; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loadingOverlay"><div class="spinner"></div><div id="loadingText">Submitting Quotation Request...</div></div>
+
+    <form id="fs-form" action="https://formspree.io/f/xdannjrl" method="POST" style="display:none;">
+        <input type="hidden" name="_subject" id="fs-subject" value="New Client Quotation Request">
+        <input type="text" name="Business Name" id="fs-business">
+        <input type="text" name="Contact Name" id="fs-contact">
+        <input type="text" name="Email" id="fs-email">
+        <input type="text" name="Phone" id="fs-phone">
+        <input type="text" name="Total Monthly Ex VAT" id="fs-total">
+        <input type="text" name="Print Allowance Pool" id="fs-pool">
+        <textarea name="Device List" id="fs-list"></textarea>
+        <input type="hidden" name="Signature_Image" id="fs-sig-link">
+    </form>
+
+    <!-- CALCULATOR VIEW -->
+    <div id="calculatorView">
+        <header>
+            <div class="brand-header">
+                <div class="brand-left">
+                    <div class="brand-name">Liosdoire Computers</div>
+                    <div class="brand-status">Authorized & Preferred Regional Reseller<br>Co. Kerry</div>
+                </div>
+                <div class="brand-right">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Ricoh_logo.svg/1280px-Ricoh_logo.svg.png" alt="Ricoh" class="ricoh-logo-img" onerror="this.style.display='none'">
+                </div>
+            </div>
+            <div class="header-subtitle">Managed Print & Photocopier Quotation Calculator (60-Month Lease)</div>
+        </header>
+
+        <div id="app">
+            <div class="section">
+                <div class="section-title">1. Organization & Contact Details</div>
+                <div class="client-info-grid">
+                    <div><label>Business / School Name<span class="required-star">*</span></label><input type="text" id="clientBusiness" placeholder="e.g. St. Brendan's College"></div>
+                    <div><label>Contact Person Name<span class="required-star">*</span></label><input type="text" id="clientName" placeholder="e.g. John Doe"></div>
+                    <div><label>Email Address<span class="required-star">*</span></label><input type="email" id="clientEmail" placeholder="admin@school.ie"></div>
+                    <div><label>Phone Number<span class="required-star">*</span></label><input type="tel" id="clientPhone" placeholder="08x xxx xxxx"></div>
+                    <div style="grid-column: span 2;"><label>Billing / Delivery Address<span class="required-star">*</span></label><input type="text" id="clientAddress" placeholder="Street, Town, County, Eircode"></div>
+                    <div>
+                        <label>Sector</label>
+                        <select id="clientSector">
+                            <option value="Education">Education</option>
+                            <option value="Business">Business</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">2. Select Devices & Optional Extras</div>
+                <div id="deviceList"></div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">3. Managed Service Plan (Per Unit)</div>
+                <div>
+                    <label style="font-size:0.85rem; font-weight:600; color:#334155; display:block; margin-bottom:6px;">Select Service Level:</label>
+                    <select id="packSelect" class="form-select" style="font-weight: 700;">
+                        <option value="Basic">Basic Support (Remote Support &amp; Maintenance) — €0.00 / mo</option>
+                        <option value="Connect">Managed Cloud Print Services (Automated Toner &amp; Fleet Monitoring) — €20.00 / mo</option>
+                    </select>
+                    <div style="font-size: 0.82rem; color: #64748b; margin-top: 6px;" id="packDesc">Includes installation, networking, staff training, parts, labour, and remote support.</div>
+                </div>
+                <div id="mpsDeviceContainer" style="margin-top: 14px;">
+                    <div style="padding:14px; color:#64748b; text-align:center; background:#f8fafc; border-radius:6px;">Select one or more devices above to configure unit locations and service plans.</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">4. Print Allowance &amp; Volume Dashboard (60-Month Pool)</div>
+                <div class="dashboard-container">
+                    <div class="control-group" style="background:#f8fafc; border-color:#94a3b8;">
+                        <span class="tag tag-blue">Included Mix</span>
+                        <div class="col-header">Mono Mix %</div>
+                        <div class="slider-wrapper"><input type="range" id="sliderBaseMono" orient="vertical" min="0" max="100" value="75" step="1"></div>
+                        <div class="display-val" id="dispPctMono">75%</div>
+                        <input type="text" id="readBaseMono" class="manual-input" readonly style="background:#e2e8f0; color:#475569;" value="0">
+                    </div>
+                    <div class="control-group" style="background:#f8fafc; border-color:#94a3b8;">
+                        <span class="tag tag-blue">Included Mix</span>
+                        <div class="col-header">Colour Mix %</div>
+                        <div class="slider-wrapper"><input type="range" id="sliderBaseColour" orient="vertical" min="0" max="100" value="25" step="1"></div>
+                        <div class="display-val" id="dispPctCol">25%</div>
+                        <input type="text" id="readBaseColour" class="manual-input" readonly style="background:#e2e8f0; color:#475569;" value="0">
+                    </div>
+                    <div class="control-group">
+                        <span class="tag tag-green">Extra Pool</span>
+                        <div class="col-header">Extra Mono Pages</div>
+                        <div class="slider-wrapper"><input type="range" id="sliderAddonMono" orient="vertical" min="0" max="2500000" step="5000" value="0"></div>
+                        <input type="number" id="inputAddonMono" class="manual-input" value="0" step="5000" min="0">
+                    </div>
+                    <div class="control-group">
+                        <span class="tag tag-green">Extra Pool</span>
+                        <div class="col-header">Extra Colour Pages</div>
+                        <div class="slider-wrapper"><input type="range" id="sliderAddonColour" orient="vertical" min="0" max="1000000" step="2500" value="0"></div>
+                        <input type="number" id="inputAddonColour" class="manual-input" value="0" step="2500" min="0">
+                    </div>
+                </div>
+
+                <div class="pool-summary-banner">
+                    <div>
+                        <strong id="totalMonoDisplay">0</strong>
+                        <span>Total Included Mono Pages (60 Mos)</span>
+                    </div>
+                    <div>
+                        <strong id="totalColourDisplay">0</strong>
+                        <span>Total Included Colour Pages (60 Mos)</span>
+                    </div>
+                </div>
+
+                <div style="text-align:center; padding: 10px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; font-size: 0.88rem;">
+                    <span style="color:#166534; font-weight:bold;">Additional Print Pool Top-Up: <span id="addonCostDisplay" style="font-size:1.1rem">+€0.00</span> / mo</span>
+                    <span style="display:block; font-size:0.76rem; color:#15803d; margin-top:2px;">Pre-bundled rate: €0.005 / mono page &bull; €0.05 / colour page (Ex VAT)</span>
+                </div>
+
+                <div class="live-total-box">
+                    <div>
+                        <span class="live-label">Estimated Monthly Lease Total (Ex VAT)</span>
+                        <span style="display:block; font-size:0.76rem; color:#94a3b8;">60-month term &bull; Includes hardware, service &amp; print pool</span>
+                    </div>
+                    <div>
+                        <span id="liveMonthlyDisplay" class="live-amount">€0.00</span>
+                        <span id="liveIncVatDisplay" class="live-sub">€0.00 Inc. 23% VAT</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">5. Annual Consumption Projection</div>
+                <div class="projection-controls">
+                    <div>
+                        <div class="slider-label"><span>Usage Pattern</span><span id="seasonLabel">Seasonal (Education)</span></div>
+                        <input type="range" id="seasonSlider" min="0" max="100" value="100" step="10" style="width:100%; accent-color:#CF122E;">
+                        <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#94a3b8; margin-top:5px;">
+                            <span>Flat (Business)</span>
+                            <span>Seasonal (School)</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="slider-label"><span>Contract Start Month</span></div>
+                        <select id="startMonthSelect" class="form-select">
+                            <option value="0">January (Calendar Year)</option>
+                            <option value="8" selected>September (Academic Year)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <div style="text-align:center; font-size:0.82rem; font-weight:bold; color:#64748b; margin-bottom:10px;">12-Month Distribution of Allocated Print (<span id="totalPoolDisplay">0</span> Total Pages)</div>
+                    <div class="chart-bars" id="projectionChart"></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">6. Generate Formal Quotation</div>
+                <div style="background: #fdf2f2; border: 1px solid #CF122E; border-radius: 6px; padding: 12px; margin-bottom: 16px; font-size: 0.85rem; color: #333;">
+                    <strong>Quotation Terms:</strong> All calculated figures, lease rates, and print allowances are valid for <strong>7 working days</strong> from the generation date.
+                </div>
+                <button id="previewQuoteBtn" class="btn-primary">Preview Formal Quotation &amp; Order Form &rarr;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CLIENT ORDER PREVIEW VIEW -->
+    <div id="previewContainer">
+        <div class="page">
+            <div class="brand-header">
+                <div class="brand-left">
+                    <div class="brand-name">Liosdoire Computers</div>
+                    <div class="brand-status">Authorized & Preferred Regional Reseller<br>Co. Kerry</div>
+                </div>
+                <div class="brand-right">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Ricoh_logo.svg/1280px-Ricoh_logo.svg.png" alt="Ricoh" class="ricoh-logo-img" onerror="this.style.display='none'">
+                </div>
+            </div>
+
+            <div class="sub-header">
+                <strong>Quotation &amp; Order Form</strong><br>
+                Date: <span id="pDate"></span><br>
+                <span style="color: #CF122E; font-weight: bold; font-size: 0.78rem;">Prices valid for 7 working days from quotation date</span>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item"><strong>Business / School</strong><span id="pBusiness"></span></div>
+                <div class="info-item"><strong>Sector</strong><span id="pSector"></span></div>
+                <div class="info-item"><strong>Contact</strong><span id="pClient"></span></div>
+                <div class="info-item"><strong>Email</strong><span id="pEmail"></span></div>
+                <div class="info-item"><strong>Address</strong><span id="pAddress"></span></div>
+                <div class="info-item"><strong>Phone</strong><span id="pPhone"></span></div>
+            </div>
+
+            <h3 style="color:#CF122E; border-bottom:1px solid #CF122E; padding-bottom:5px; font-size:1rem;">Hardware &amp; Services Schedule</h3>
+            <table class="quote-table">
+                <thead><tr><th>ID</th><th>Description</th><th>Configuration &amp; Service</th></tr></thead>
+                <tbody id="pDeviceTable"></tbody>
+            </table>
+
+            <div class="financial-summary">
+                <table class="financial-table">
+                    <tr><td>Monthly Hardware &amp; Service (Ex VAT):</td><td>€<span id="pExVat">0.00</span></td></tr>
+                    <tr><td>VAT (23%):</td><td>€<span id="pVat">0.00</span></td></tr>
+                    <tr class="total-row"><td>Total Monthly Charge (Inc VAT):</td><td>€<span id="pIncVat">0.00</span></td></tr>
+                </table>
+            </div>
+
+            <div class="credit-box">
+                <div style="font-weight:bold; color:#CF122E; margin-bottom:10px; font-size:0.88rem;">INCLUDED PRINT ALLOWANCE (Total Pool for 60 Months)</div>
+                <div class="credit-grid">
+                    <div class="credit-item"><span class="credit-val" id="pTotalMono">0</span><span class="credit-lbl">Mono Pages</span></div>
+                    <div class="credit-item"><span class="credit-val" id="pTotalCol">0</span><span class="credit-lbl">Colour Pages</span></div>
+                    <div class="credit-item">
+                        <div style="font-size:0.78rem; color:#64748b;">Extra Pool Add-on:</div>
+                        <div style="font-size:0.88rem; font-weight:700; color:#334155;" id="pAddonSummary">None</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="projection-section">
+                <div class="proj-header">STRATEGIC PRINT CONSUMPTION PROJECTION (5-YEAR TERM)</div>
+                <div class="proj-body">
+                    <div class="pool-grid">
+                        <div><span class="pool-val" id="projMono">0</span><br><span class="pool-lbl">Total Mono Pages</span></div>
+                        <div><span class="pool-val" id="projCol">0</span><br><span class="pool-lbl">Total Colour Pages</span></div>
+                        <div style="border-left:1px solid #e2e8f0;"><span class="pool-val" id="projTotal" style="color:#CF122E;">0</span><br><span class="pool-lbl">Total Contract Volume</span></div>
+                    </div>
+                    <div style="font-size:0.76rem; font-weight:bold; color:#64748b; margin-bottom:8px;">Projected Monthly Consumption (Allocated Distribution)</div>
+                    <div id="previewChartContainer"></div>
+                    <div style="font-size:0.76rem; font-weight:bold; color:#64748b; margin-top:14px;">5-Year Cumulative Usage Trajectory</div>
+                    <div class="cumul-grid" id="cumulGrid"></div>
+                </div>
+            </div>
+
+            <div class="sig-section">
+                <h3 style="margin-bottom:8px; color:#CF122E; font-size:1rem;">Client Authorisation</h3>
+                <p style="font-size:0.8rem; color:#64748b; margin-bottom:10px;">
+                    By signing below, I confirm I am authorised to proceed with this quotation on behalf of the client.
+                    <strong>Quotation Terms:</strong> All quoted prices and allowance structures are valid for 7 working days from the quotation date shown above.
+                </p>
+                <div class="sig-box"><canvas id="sigCanvas"></canvas></div>
+                <div style="display:flex; justify-content:space-between; margin-top:6px;">
+                    <span style="font-size:0.8rem; color:#64748b;">Authorised Signature</span>
+                    <button type="button" onclick="clearSig()" class="no-print" style="font-size:0.76rem; padding:4px 10px; cursor:pointer; border:1px solid #cbd5e1; background:#fff; border-radius:4px;">Clear Signature</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions no-print">
+            <button type="button" onclick="backToCalculator()" class="btn btn-outline">&larr; Edit Configuration</button>
+            <button type="button" onclick="window.print()" class="btn btn-secondary">Print / Save as PDF</button>
+            <button type="button" onclick="submitOrder()" class="btn">Submit Order to Liosdoire</button>
+        </div>
+    </div>
+
+    <script>
+        let quoteState = null;
+
+        // Public rate & allowance parameters (no internal CapEx, finance fees, or margin figures exposed)
+        const ALLOWANCE_WEIGHT = { mono: 0.0038, colour: 0.038 };
+        const EXTRA_PAGE_RATE = { mono: 0.005, colour: 0.05 };
+        const TERM_MONTHS = 60;
+        const PV_WEIGHT = 24.9;
+
+        const PACKS = {
+            "Basic":   { retail: 0.00, poolDelta: 0.00, name: "Basic Support", desc: "Includes installation, networking, staff training, parts, labour, and remote support." },
+            "Connect": { retail: 20.00, poolDelta: -722.00, name: "Managed Cloud Print Services", desc: "Adds automated toner monitoring & replenishment, proactive fleet alerts, and cloud print management (€20.00/unit/mo)." }
+        };
+
+        const COMMON_OPTIONS = [
+            { id: "opt_cab", name: "Cabinet Stand", retail: 5.00, poolDelta: -25.50 },
+            { id: "opt_tray", name: "Paper Bank (2x550)", retail: 12.00, poolDelta: -51.20 },
+            { id: "opt_fin", name: "Internal Finisher (Staple)", retail: 15.00, poolDelta: -176.50 }
+        ];
+
+        const DEVICES = [
+            { model: "Ricoh IM C2010", desc: "Ricoh IM C2010 (A3 Col 20ppm)", cost: 95.00, poolDelta: 765.50, options: COMMON_OPTIONS },
+            { model: "Ricoh IM C2510", desc: "Ricoh IM C2510 (A3 Col 25ppm)", cost: 110.00, poolDelta: 889.00, options: COMMON_OPTIONS },
+            { model: "Ricoh IM C3010", desc: "Ricoh IM C3010 (A3 Col 30ppm)", cost: 150.00, poolDelta: 1735.00, options: COMMON_OPTIONS },
+            { model: "Ricoh IM C3510", desc: "Ricoh IM C3510 (A3 Col 35ppm)", cost: 170.00, poolDelta: 1933.00, options: COMMON_OPTIONS },
+            { model: "Ricoh IM C4510", desc: "Ricoh IM C4510 (A3 Col 45ppm)", cost: 210.00, poolDelta: 2129.00, options: COMMON_OPTIONS },
+            { model: "Ricoh IM C6010", desc: "Ricoh IM C6010 (A3 Col 60ppm)", cost: 280.00, poolDelta: 2472.00, options: COMMON_OPTIONS },
+            { model: "Ricoh IM 2500", desc: "Ricoh IM 2500 (A3 Mono 25ppm)", cost: 70.00, poolDelta: 343.00, options: COMMON_OPTIONS },
+            { model: "Ricoh IM 3000", desc: "Ricoh IM 3000 (A3 Mono 30ppm)", cost: 145.00, poolDelta: 2110.50, options: COMMON_OPTIONS },
+            { model: "Ricoh IM 3500", desc: "Ricoh IM 3500 (A3 Mono 35ppm)", cost: 90.00, poolDelta: 591.00, options: COMMON_OPTIONS },
+            { model: "Ricoh IM 5000", desc: "Ricoh IM 5000 (A3 Mono 50ppm)", cost: 130.00, poolDelta: 1037.00, options: COMMON_OPTIONS },
+            { model: "Ricoh IM 7000", desc: "Ricoh IM 7000 (A3 Mono 70ppm)", cost: 300.00, poolDelta: 3320.00, options: COMMON_OPTIONS },
+            { model: "Ricoh IM C320F", desc: "Ricoh IM C320F (A4 Col MFP)", cost: 120.00, poolDelta: 1988.00, options: [] },
+            { model: "Ricoh IM 370",   desc: "Ricoh IM 370 (A4 Mono MFP)", cost: 115.00, poolDelta: 2163.50, options: [] }
+        ];
+
+        const MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+        const PROFILE_EDU = [0.9, 1.2, 0.7, 0.6, 1.2, 0.4, 0.1, 0.1, 0.7, 0.7, 0.8, 0.9];
+        const PROFILE_FLAT = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+
+        function init() {
+            renderDeviceList();
+            const sBaseMono = document.getElementById('sliderBaseMono');
+            const sBaseCol = document.getElementById('sliderBaseColour');
+
+            sBaseMono.addEventListener('input', (e) => {
+                let m = parseInt(e.target.value);
+                let c = parseInt(sBaseCol.value);
+                if (m + c > 100) {
+                    sBaseCol.value = 100 - m;
+                    document.getElementById('dispPctCol').textContent = (100 - m) + '%';
+                }
+                updateMix();
+            });
+
+            sBaseCol.addEventListener('input', (e) => {
+                let c = parseInt(e.target.value);
+                let m = parseInt(sBaseMono.value);
+                if (m + c > 100) {
+                    sBaseMono.value = 100 - c;
+                    document.getElementById('dispPctMono').textContent = (100 - c) + '%';
+                }
+                updateMix();
+            });
+
+            const ids = [['sliderAddonMono', 'inputAddonMono'], ['sliderAddonColour', 'inputAddonColour']];
+            ids.forEach(([sId, iId]) => {
+                const s = document.getElementById(sId), i = document.getElementById(iId);
+                const sync = () => { updateAddonCost(); calculateAll(); };
+                s.addEventListener('input', (e) => { i.value = e.target.value; sync(); });
+                i.addEventListener('input', (e) => { s.value = Math.min(s.max, Math.max(0, parseInt(e.target.value) || 0)); sync(); });
+            });
+
+            document.getElementById('packSelect').addEventListener('change', updatePackDesc);
+            document.getElementById('previewQuoteBtn').addEventListener('click', handlePreviewClick);
+            document.getElementById('seasonSlider').addEventListener('input', updateChart);
+            document.getElementById('startMonthSelect').addEventListener('change', updateChart);
+
+            updatePackDesc();
+            updateChart();
+        }
+
+        function updateChart() {
+            const seasonVal = parseInt(document.getElementById('seasonSlider').value) / 100;
+            const startMonthIdx = parseInt(document.getElementById('startMonthSelect').value);
+            const totalPool = parseInt(document.getElementById('totalPoolDisplay').textContent.replace(/,/g,'')) || 12000;
+            const avgMonthly = totalPool / TERM_MONTHS;
+
+            const seasonLabels = ["Flat (Business)", "Mild Seasonality", "Moderate Seasonality", "High Seasonality", "Seasonal (Education)"];
+            const labelIdx = Math.floor(seasonVal * 4);
+            document.getElementById('seasonLabel').textContent = seasonLabels[labelIdx];
+
+            let chartHtml = "";
+            let maxVal = 0;
+            const displayData = [];
+
+            for (let i = 0; i < 12; i++) {
+                const mIdx = (startMonthIdx + i) % 12;
+                const factor = (PROFILE_FLAT[mIdx] * (1 - seasonVal)) + (PROFILE_EDU[mIdx] * seasonVal);
+                const val = avgMonthly * factor;
+                displayData.push({ month: MONTHS[mIdx], val: val, factor: factor });
+                if (val > maxVal) maxVal = val;
+            }
+
+            displayData.forEach(d => {
+                const h = maxVal > 0 ? (d.val / (maxVal * 1.1)) * 100 : 0;
+                let color = "#3b82f6";
+                if (d.factor > 1.1) color = "#CF122E";
+                if (d.factor < 0.5) color = "#10b981";
+
+                chartHtml += `
+                <div class="bar-col">
+                    <div class="bar-val">${Math.round(d.val).toLocaleString()}</div>
+                    <div class="bar-fill" style="height:${h}%; background:${color};"></div>
+                    <div class="bar-lbl">${d.month}</div>
+                </div>`;
+            });
+
+            document.getElementById('projectionChart').innerHTML = chartHtml;
+        }
+
+        function renderDeviceList() {
+            const list = document.getElementById('deviceList');
+            const featuredModels = ["Ricoh IM C3010", "Ricoh IM 3000", "Ricoh IM C320F", "Ricoh IM 370"];
+
+            const renderHTML = (d) => {
+                const safeModel = d.model.replace(/\s+/g, '_');
+                let optionsHtml = '';
+                if (d.options && d.options.length > 0) {
+                    optionsHtml = `<div class="device-options" id="opts-${safeModel}">
+                        <div style="font-weight:bold; margin-bottom:5px; color:#CF122E;">Optional Extras:</div>
+                        ${d.options.map((opt) => `
+                            <div class="option-row">
+                                <label style="cursor:pointer;"><input type="checkbox" class="opt-chk" data-parent="${safeModel}" data-retail="${opt.retail}" data-pooldelta="${opt.poolDelta}" data-name="${opt.name}" onchange="recalculateBaseCredit(); calculateAll();"> ${opt.name}</label>
+                                <span style="color:#475569; font-weight:600;">+€${opt.retail.toFixed(2)}/mo</span>
+                            </div>
+                        `).join('')}
+                    </div>`;
+                }
+                return `
+                <div class="device-item">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                        <div>
+                            <div style="font-weight:700; color:#0f172a;">${d.desc}</div>
+                            <div style="color:#64748b; font-size:0.84rem;">Base Lease: €${d.cost.toFixed(2)}/mo (Ex VAT)</div>
+                        </div>
+                        <div style="display:flex; align-items:center;">
+                            <button type="button" class="qty-btn" onclick="adjustQty('${safeModel}', -1)">-</button>
+                            <input type="number" id="qty-${safeModel}" value="0" readonly style="width:48px; text-align:center; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:5px; margin:0 6px; padding:5px; font-weight:700;">
+                            <button type="button" class="qty-btn" onclick="adjustQty('${safeModel}', 1)">+</button>
+                        </div>
+                    </div>${optionsHtml}
+                </div>`;
+            };
+
+            const featured = DEVICES.filter(d => featuredModels.includes(d.model)).map(renderHTML).join('');
+            const other = DEVICES.filter(d => !featuredModels.includes(d.model)).map(renderHTML).join('');
+
+            list.innerHTML = `
+                <div style="margin-bottom: 16px;">
+                    <h4 style="color:#CF122E; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; margin:0 0 12px; text-transform:uppercase; font-size:0.84rem;">Featured Models</h4>
+                    ${featured}
+                </div>
+                <button type="button" onclick="const e = document.getElementById('otherDevices'); const isHidden = e.style.display === 'none'; e.style.display = isHidden ? 'block' : 'none'; this.textContent = isHidden ? '− Hide Additional Models' : '+ Show Full Ricoh Device Catalog';" style="width:100%; padding:11px; background:#f8fafc; color:#475569; border:1px dashed #cbd5e1; border-radius:6px; cursor:pointer; font-weight:700; margin-bottom:10px;">+ Show Full Ricoh Device Catalog</button>
+                <div id="otherDevices" style="display:none; padding-top:8px;">
+                    <h4 style="color:#64748b; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; margin:0 0 12px; text-transform:uppercase; font-size:0.84rem;">Additional Ricoh Models</h4>
+                    ${other}
+                </div>
+            `;
+        }
+
+        function updatePackDesc() {
+            const p = PACKS[document.getElementById('packSelect').value];
+            document.getElementById('packDesc').textContent = p.desc;
+            recalculateBaseCredit();
+            calculateAll();
+        }
+
+        function adjustQty(modelSafe, delta) {
+            const el = document.getElementById(`qty-${modelSafe}`);
+            const optsDiv = document.getElementById(`opts-${modelSafe}`);
+            let newQty = Math.max(0, (parseInt(el.value) || 0) + delta);
+            el.value = newQty;
+            if (optsDiv) {
+                if (newQty > 0) optsDiv.classList.add('active');
+                else {
+                    optsDiv.classList.remove('active');
+                    optsDiv.querySelectorAll('input').forEach(i => i.checked = false);
+                }
+            }
+            renderMpsList();
+            recalculateBaseCredit();
+            calculateAll();
+        }
+
+        function getQty(model) {
+            const el = document.getElementById(`qty-${model.replace(/\s+/g, '_')}`);
+            return el ? (parseInt(el.value) || 0) : 0;
+        }
+
+        function getAllowancePool() {
+            let hwMonthly = 0, mpsMonthly = 0, allowanceBudget = 0, mpsCount = 0;
+            DEVICES.forEach(d => {
+                const qty = getQty(d.model);
+                if (qty > 0) {
+                    hwMonthly += qty * d.cost;
+                    allowanceBudget += qty * d.poolDelta;
+                    const optsDiv = document.getElementById(`opts-${d.model.replace(/\s+/g, '_')}`);
+                    if (optsDiv) {
+                        optsDiv.querySelectorAll('input:checked').forEach(opt => {
+                            hwMonthly += parseFloat(opt.dataset.retail) * qty;
+                            allowanceBudget += parseFloat(opt.dataset.pooldelta) * qty;
+                        });
+                    }
+                }
+            });
+
+            const packData = PACKS[document.getElementById('packSelect').value];
+            document.querySelectorAll('[id^="mps-chk-"]').forEach(chk => {
+                if (chk.checked) {
+                    mpsMonthly += packData.retail;
+                    allowanceBudget += packData.poolDelta;
+                    mpsCount++;
+                }
+            });
+
+            return { hwMonthly, mpsMonthly, baseMonthly: hwMonthly + mpsMonthly, allowanceBudget, mpsCount };
+        }
+
+        function recalculateBaseCredit() {
+            const { baseMonthly, allowanceBudget } = getAllowancePool();
+            if (baseMonthly === 0) {
+                document.getElementById('readBaseMono').value = 0;
+                document.getElementById('readBaseColour').value = 0;
+                return;
+            }
+
+            const mPctRaw = parseInt(document.getElementById('sliderBaseMono').value) / 100;
+            const cPctRaw = parseInt(document.getElementById('sliderBaseColour').value) / 100;
+            const ratio = mPctRaw + cPctRaw;
+
+            if (allowanceBudget <= 0 || ratio === 0) {
+                document.getElementById('readBaseMono').value = 0;
+                document.getElementById('readBaseColour').value = 0;
+                return;
+            }
+
+            const activeBudget = Math.max(0, allowanceBudget * ratio);
+            const mPct = mPctRaw / ratio;
+            const cPct = cPctRaw / ratio;
+            const blendedWeight = (mPct * ALLOWANCE_WEIGHT.mono) + (cPct * ALLOWANCE_WEIGHT.colour);
+
+            if (blendedWeight === 0 || activeBudget === 0) {
+                document.getElementById('readBaseMono').value = 0;
+                document.getElementById('readBaseColour').value = 0;
+                return;
+            }
+
+            const totalPages = Math.floor(activeBudget / blendedWeight);
+            document.getElementById('readBaseMono').value = Math.floor(totalPages * mPct).toLocaleString();
+            document.getElementById('readBaseColour').value = Math.floor(totalPages * cPct).toLocaleString();
+        }
+
+        function calculateAll() {
+            const { hwMonthly, mpsMonthly, baseMonthly, allowanceBudget, mpsCount } = getAllowancePool();
+
+            const mPctRaw = parseInt(document.getElementById('sliderBaseMono').value) / 100;
+            const cPctRaw = parseInt(document.getElementById('sliderBaseColour').value) / 100;
+            const ratio = mPctRaw + cPctRaw;
+
+            let discountMonthly = 0;
+            if (allowanceBudget > 0 && ratio < 1.0) {
+                discountMonthly = ((1 - ratio) * allowanceBudget) / PV_WEIGHT;
+            }
+
+            const discountedBaseMonthly = Math.max(0, baseMonthly - discountMonthly);
+            const addMono = Math.max(0, parseInt(document.getElementById('inputAddonMono').value) || 0);
+            const addCol = Math.max(0, parseInt(document.getElementById('inputAddonColour').value) || 0);
+            const addonMonthly = ((addMono * EXTRA_PAGE_RATE.mono) + (addCol * EXTRA_PAGE_RATE.colour)) / TERM_MONTHS;
+
+            const totalMonthly = baseMonthly > 0 ? (discountedBaseMonthly + addonMonthly) : 0;
+            const totalIncVat = totalMonthly * 1.23;
+
+            document.getElementById('liveMonthlyDisplay').textContent = `€${totalMonthly.toFixed(2)}`;
+            document.getElementById('liveIncVatDisplay').textContent = `€${totalIncVat.toFixed(2)} Inc. 23% VAT`;
+
+            const baseMono = parseInt(document.getElementById('readBaseMono').value.replace(/,/g, '')) || 0;
+            const baseCol = parseInt(document.getElementById('readBaseColour').value.replace(/,/g, '')) || 0;
+            const combinedMono = baseMono + addMono;
+            const combinedCol = baseCol + addCol;
+            const grandTotalPool = combinedMono + combinedCol;
+
+            document.getElementById('totalMonoDisplay').textContent = combinedMono.toLocaleString();
+            document.getElementById('totalColourDisplay').textContent = combinedCol.toLocaleString();
+            document.getElementById('totalPoolDisplay').textContent = grandTotalPool.toLocaleString();
+
+            updateChart();
+            saveState({ hwMonthly, mpsMonthly, discountMonthly, addonMonthly, totalMonthly, totalIncVat, baseMono, baseCol, addMono, addCol, mpsCount });
+        }
+
+        function updateMix() {
+            const sBaseMono = document.getElementById('sliderBaseMono');
+            const sBaseCol = document.getElementById('sliderBaseColour');
+            document.getElementById('dispPctMono').textContent = sBaseMono.value + '%';
+            document.getElementById('dispPctCol').textContent = sBaseCol.value + '%';
+            recalculateBaseCredit();
+            calculateAll();
+        }
+
+        function updateAddonCost() {
+            const m = Math.max(0, parseInt(document.getElementById('inputAddonMono').value) || 0);
+            const c = Math.max(0, parseInt(document.getElementById('inputAddonColour').value) || 0);
+            const val = (m * EXTRA_PAGE_RATE.mono) + (c * EXTRA_PAGE_RATE.colour);
+            document.getElementById('addonCostDisplay').textContent = `+€${(val / TERM_MONTHS).toFixed(2)}`;
+        }
+
+        function renderMpsList() {
+            const container = document.getElementById('mpsDeviceContainer');
+            const checkedStates = {};
+            container.querySelectorAll('input[type="checkbox"]').forEach(c => checkedStates[c.id] = c.checked);
+            const locationStates = {};
+            container.querySelectorAll('input[type="text"]').forEach(c => locationStates[c.id] = c.value);
+
+            let html = "";
+            DEVICES.forEach(d => {
+                const qty = getQty(d.model);
+                if (qty > 0) {
+                    const safeModel = d.model.replace(/\s+/g, '_');
+                    for (let i = 1; i <= qty; i++) {
+                        const chkId = `mps-chk-${safeModel}-${i}`;
+                        const locId = `mps-loc-${safeModel}-${i}`;
+                        const isChecked = checkedStates[chkId] !== undefined ? checkedStates[chkId] : true;
+                        html += `
+                        <div class="mps-item">
+                            <div class="mps-row-main">
+                                <input type="checkbox" id="${chkId}" data-model="${d.model}" ${isChecked ? 'checked' : ''} onchange="recalculateBaseCredit(); calculateAll();">
+                                <label for="${chkId}" style="cursor:pointer;"><span>${d.model}</span> <span class="mps-unit-badge">Unit #${i}</span></label>
+                            </div>
+                            <div class="mps-location-input" style="margin-top:8px; margin-left:24px;">
+                                <input type="text" id="${locId}" placeholder="Department / Room Location (e.g. Main Office)" value="${locationStates[locId] || ''}">
+                            </div>
+                        </div>`;
+                    }
+                }
+            });
+            container.innerHTML = html || '<div style="padding:14px; color:#64748b; text-align:center; background:#f8fafc; border-radius:6px;">Select one or more devices above to configure unit locations and service plans.</div>';
+        }
+
+        function saveState(data) {
+            const finalDeviceList = [];
+            document.querySelectorAll('[id^="mps-chk-"]').forEach(chk => {
+                const parts = chk.id.split('-');
+                const unitNum = parts.pop();
+                const safeModel = chk.dataset.model.replace(/\s+/g, '_');
+                const locInput = document.getElementById(chk.id.replace('mps-chk-', 'mps-loc-'));
+                const selectedOptions = [];
+                const optsDiv = document.getElementById(`opts-${safeModel}`);
+                if (optsDiv) optsDiv.querySelectorAll('input:checked').forEach(opt => selectedOptions.push(opt.dataset.name));
+                finalDeviceList.push({
+                    model: chk.dataset.model,
+                    unitNum: unitNum,
+                    isManaged: chk.checked,
+                    location: locInput && locInput.value.trim() ? locInput.value.trim() : `Unit #${unitNum}`,
+                    options: selectedOptions
+                });
+            });
+
+            quoteState = {
+                clientBusiness: document.getElementById('clientBusiness').value,
+                clientName: document.getElementById('clientName').value,
+                clientEmail: document.getElementById('clientEmail').value,
+                clientPhone: document.getElementById('clientPhone').value,
+                clientAddress: document.getElementById('clientAddress').value,
+                clientSector: document.getElementById('clientSector').value,
+                date: new Date().toLocaleDateString('en-IE'),
+                finalDeviceList,
+                baseMono: data.baseMono,
+                baseCol: data.baseCol,
+                addMono: data.addMono,
+                addCol: data.addCol,
+                monthlyExVat: data.totalMonthly.toFixed(2),
+                monthlyIncVat: data.totalIncVat.toFixed(2),
+                packName: PACKS[document.getElementById('packSelect').value].name,
+                projection: {
+                    seasonality: parseInt(document.getElementById('seasonSlider').value),
+                    startMonthIdx: parseInt(document.getElementById('startMonthSelect').value)
+                }
+            };
+        }
+
+        function handlePreviewClick() {
+            const fields = ['clientBusiness', 'clientName', 'clientEmail', 'clientPhone', 'clientAddress'];
+            let isValid = true;
+            fields.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el.value.trim()) { el.classList.add('error'); isValid = false; }
+                else { el.classList.remove('error'); }
+            });
+            if (!isValid) {
+                alert("Please fill in all mandatory organization and contact details.");
+                return;
+            }
+            calculateAll();
+            if (!quoteState || parseFloat(quoteState.monthlyExVat) === 0) {
+                alert("Please select at least one Ricoh device before generating a quotation.");
+                return;
+            }
+            populatePreview();
+            document.getElementById('calculatorView').style.display = 'none';
+            document.getElementById('previewContainer').style.display = 'block';
+            window.scrollTo(0, 0);
+            initCanvas();
+        }
+
+        function backToCalculator() {
+            document.getElementById('previewContainer').style.display = 'none';
+            document.getElementById('calculatorView').style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+
+        function populatePreview() {
+            document.getElementById('pBusiness').textContent = quoteState.clientBusiness || "-";
+            document.getElementById('pClient').textContent = quoteState.clientName;
+            document.getElementById('pEmail').textContent = quoteState.clientEmail;
+            document.getElementById('pPhone').textContent = quoteState.clientPhone || "-";
+            document.getElementById('pAddress').textContent = quoteState.clientAddress || "-";
+            document.getElementById('pDate').textContent = quoteState.date;
+            document.getElementById('pSector').textContent = quoteState.clientSector;
+            document.getElementById('pExVat').textContent = quoteState.monthlyExVat;
+            document.getElementById('pVat').textContent = (parseFloat(quoteState.monthlyExVat) * 0.23).toFixed(2);
+            document.getElementById('pIncVat').textContent = quoteState.monthlyIncVat;
+
+            const totalMono = quoteState.baseMono + quoteState.addMono;
+            const totalCol = quoteState.baseCol + quoteState.addCol;
+            const grandTotal = totalMono + totalCol;
+            const annualAvg = Math.round(grandTotal / 5);
+
+            document.getElementById('projMono').textContent = totalMono.toLocaleString();
+            document.getElementById('projCol').textContent = totalCol.toLocaleString();
+            document.getElementById('projTotal').textContent = grandTotal.toLocaleString();
+            document.getElementById('pTotalMono').textContent = totalMono.toLocaleString();
+            document.getElementById('pTotalCol').textContent = totalCol.toLocaleString();
+
+            const addonText = (quoteState.addMono > 0 || quoteState.addCol > 0)
+                ? `${quoteState.addMono.toLocaleString()} Mono / ${quoteState.addCol.toLocaleString()} Colour`
+                : "None";
+            document.getElementById('pAddonSummary').textContent = addonText;
+
+            document.getElementById('previewChartContainer').innerHTML = generatePreviewChartHtml(quoteState.projection);
+
+            let cumulHtml = '';
+            for (let y = 1; y <= 5; y++) {
+                cumulHtml += `<div class="cumul-item"><div class="cumul-year">Year ${y}</div><div class="cumul-vol">${(annualAvg * y).toLocaleString()}</div></div>`;
+            }
+            document.getElementById('cumulGrid').innerHTML = cumulHtml;
+
+            const tbody = document.getElementById('pDeviceTable');
+            tbody.innerHTML = "";
+            let formListText = "";
+            quoteState.finalDeviceList.forEach((d, i) => {
+                const packName = d.isManaged ? quoteState.packName : "Standard Hardware Lease";
+                const packStyle = d.isManaged ? "color:#16a34a; font-weight:bold;" : "color:#64748b; font-weight:600;";
+                let optsHtml = "", optsText = "";
+                if (d.options && d.options.length > 0) {
+                    optsHtml = `<div style="font-size:0.76rem; color:#64748b; margin-top:2px;">+ ${d.options.join(', ')}</div>`;
+                    optsText = " + [" + d.options.join(', ') + "]";
+                }
+                const loc = d.location ? `<br><span style="font-size:0.8rem; color:#475569;">Location: ${d.location}</span>` : '';
+                tbody.innerHTML += `<tr><td>#${i + 1}</td><td><strong>${d.model}</strong>${optsHtml}</td><td><span style="${packStyle}">${packName}</span>${loc}</td></tr>`;
+                formListText += `Unit ${i + 1}: ${d.model}${optsText} (${packName}) - ${d.location}\n`;
+            });
+
+            document.getElementById('fs-business').value = quoteState.clientBusiness;
+            document.getElementById('fs-contact').value = quoteState.clientName;
+            document.getElementById('fs-email').value = quoteState.clientEmail;
+            document.getElementById('fs-phone').value = quoteState.clientPhone;
+            document.getElementById('fs-total').value = "€" + quoteState.monthlyExVat + " Ex VAT";
+            document.getElementById('fs-pool').value = `${totalMono.toLocaleString()} Mono / ${totalCol.toLocaleString()} Colour (60 Mos)`;
+            document.getElementById('fs-list').value = formListText;
+        }
+
+        function generatePreviewChartHtml(settings) {
+            const seasonVal = settings.seasonality / 100;
+            const startIdx = settings.startMonthIdx;
+            let html = "";
+
+            for (let i = 0; i < 12; i++) {
+                const mIdx = (startIdx + i) % 12;
+                const factor = (PROFILE_FLAT[mIdx] * (1 - seasonVal)) + (PROFILE_EDU[mIdx] * seasonVal);
+                let colorClass = "med", note = "";
+                if (factor > 1.1) { colorClass = "high"; if (MONTHS[mIdx] === "MAY" || MONTHS[mIdx] === "FEB") note = "Peak"; }
+                if (factor < 0.5) { colorClass = "low"; note = "Low"; }
+                const width = Math.min(100, factor * 80);
+
+                html += `
+                <div class="chart-row">
+                    <div class="chart-label">${MONTHS[mIdx]}</div>
+                    <div class="chart-bar-bg"><div class="chart-bar ${colorClass}" style="width: ${width}%;"></div></div>
+                    <div class="chart-note">${note}</div>
+                </div>`;
+            }
+            return html;
+        }
+
+        let canvas, ctx, isDrawing = false, canvasInitialized = false;
+        function initCanvas() {
+            canvas = document.getElementById('sigCanvas');
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width || 600;
+            canvas.height = rect.height || 110;
+            ctx = canvas.getContext('2d');
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = "#0f172a";
+
+            if (!canvasInitialized) {
+                canvas.addEventListener("pointerdown", (e) => {
+                    e.preventDefault();
+                    isDrawing = true;
+                    canvas.setPointerCapture(e.pointerId);
+                    ctx.beginPath();
+                    ctx.moveTo(e.offsetX, e.offsetY);
+                });
+                canvas.addEventListener("pointermove", (e) => {
+                    if (isDrawing) {
+                        e.preventDefault();
+                        ctx.lineTo(e.offsetX, e.offsetY);
+                        ctx.stroke();
+                    }
+                });
+                canvas.addEventListener("pointerup", (e) => {
+                    isDrawing = false;
+                    canvas.releasePointerCapture(e.pointerId);
+                });
+                canvasInitialized = true;
+            }
+        }
+
+        function clearSig() {
+            if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        async function submitOrder() {
+            if (!confirm("Submit this quotation order to Liosdoire Computers?")) return;
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            try {
+                document.getElementById('fs-sig-link').value = canvas.toDataURL("image/png");
+                const form = document.getElementById('fs-form');
+                const formData = new FormData(form);
+                await fetch("https://formspree.io/f/xdannjrl", {
+                    method: "POST",
+                    body: formData,
+                    headers: { 'Accept': 'application/json' }
+                });
+                alert("Thank you! Your quotation and order form has been submitted to Liosdoire Computers.");
+            } catch (err) {
+                alert("Submission error: " + err.message);
+            } finally {
+                document.getElementById('loadingOverlay').style.display = 'none';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
